@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v7</title></head>
+<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v8</title></head>
 <body style="font-family:sans-serif;padding:24px">
-<h2>Klaim Faucet FLOP — loop otomatis v7</h2>
-<p>Loop mulai sendiri 3 detik sesudah halaman terbuka: 250 attempt, nonce tetap 1796128660713. Biarkan halaman ini terbuka sampai tulisan SELESAI muncul (sekitar 12 menit).</p>
+<h2>Klaim Faucet FLOP — loop otomatis v8</h2>
+<p>Loop mulai sendiri 3 detik sesudah halaman terbuka: 200 attempt, nonce tetap 1796128660713. Biarkan halaman ini terbuka sampai tulisan SELESAI muncul (sekitar 14 menit).</p>
 <button id="btn" style="font-size:18px;padding:10px 20px">Mulai klaim</button>
 <p id="status" style="font-size:18px;margin-top:16px">Menunggu mulai...</p>
 <script>
-var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796128660713\",\"signature\":\"0xea1cdabc56af7435a827ae3724f2b10e1cd938b6a1deafc3d45a73cc9417f1074ea5a888d92963d8a5bdd99afef491e74aab754f70cf7203e982e43a641a8680\"}";
-var TOTAL = 250, sent = 0, started = false;
+var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796128660713\",\"signature\":\"0xb4a4b3c949db4630b9c93f52cf2c28f86dc3d69aa385bec984094645731fa4333e2c13981d042efa8a880ef350197c695753f7e1d4745dafe1b703a6c0d65083\"}";
+var TOTAL = 200, sent = 0, started = false;
 function log(t){ document.getElementById('status').textContent = t; }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 async function attempt(){
@@ -25,10 +25,7 @@ async function run(){
   if (started) return; started = true;
   document.getElementById('btn').disabled = true;
   log('Loop mulai...');
-  for (var b = 0; b < 10; b++) {
-    for (var i = 0; i < 25; i++) { await attempt(); await sleep(1500); }
-    if (b < 9) { log('Istirahat burst ' + (b+1) + '/10 selesai, attempt terkirim ' + sent + '/' + TOTAL); await sleep(30000); }
-  }
+  for (var i = 0; i < TOTAL; i++) { await attempt(); await sleep(4000); }
   log('SELESAI ' + sent + '/' + TOTAL + ' attempt terkirim. Halaman boleh ditutup.');
 }
 document.getElementById('btn').addEventListener('click', run);
