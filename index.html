@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v9</title></head>
+<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v10</title></head>
 <body style="font-family:sans-serif;padding:24px">
-<h2>Klaim Faucet FLOP — metode toolkit v9</h2>
-<p>Loop mulai sendiri 3 detik sesudah halaman terbuka: 24 attempt, satu nonce tetap 1796128660713, jeda 5 menit antar-attempt (total sekitar 2 jam). Biarkan halaman ini terbuka sampai tulisan SELESAI muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
+<h2>Klaim Faucet FLOP — siklus harian v10</h2>
+<p>Segmen klaim mulai sendiri 3 detik sesudah halaman terbuka: kiriman tiap 20 detik dengan nonce sesi tetap 1796214258933, jeda backoff berkala, segmen sekitar 55 menit. Biarkan halaman ini terbuka sampai tulisan SELESAI_SEGMENT muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
 <button id="btn" style="font-size:18px;padding:10px 20px">Mulai klaim</button>
 <p id="status" style="font-size:18px;margin-top:16px">Menunggu mulai...</p>
 <pre id="log" style="font-size:13px;white-space:pre-wrap"></pre>
 <script>
-var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796128660713\",\"signature\":\"0x566d2b854c8e534a757e98b3d2f6a3dd1a0ee833a0d23228ece232b012763c54be4c7dfe844764d04cecc7a570f0dbcb72560529bcc23f191145dfccf72d3286\"}";
-var TOTAL = 24, GAP_MS = 300000, sent = 0, started = false;
+var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258933\",\"signature\":\"0x263f89b386a63dbe43c07000bb2661b5afa37a22d763c9472ec29d0519c76e239a356317e14c9b621e9356e0055546296f09f078e4b86525fc9e1c8e8a618089\"}";
+var sent = 0, started = false, t0 = 0;
+var SEGMENT_MS = 55 * 60 * 1000;
 function log(t){ document.getElementById('status').textContent = t; }
 function stamp(){ return new Date().toISOString(); }
 function addlog(t){ var el = document.getElementById('log'); el.textContent += t + '\n'; }
@@ -21,23 +22,26 @@ async function attempt(){
       headers: { 'Content-Type': 'text/plain' },
       body: PAYLOAD
     });
-    addlog(stamp() + ' attempt ' + sent + '/' + TOTAL + ' terkirim');
-    log('ATTEMPT ' + sent + '/' + TOTAL + ' terkirim ' + stamp() + ' — attempt berikutnya dalam 5 menit');
+    addlog(stamp() + ' attempt ' + sent + ' terkirim');
+    log('ATTEMPT ' + sent + ' terkirim ' + stamp());
   } catch(e) {
-    addlog(stamp() + ' attempt ' + sent + '/' + TOTAL + ' gagal jaringan: ' + e.message);
-    log('ATTEMPT ' + sent + '/' + TOTAL + ' gagal jaringan: ' + e.message);
+    addlog(stamp() + ' attempt ' + sent + ' gagal jaringan: ' + e.message);
+    log('ATTEMPT ' + sent + ' gagal jaringan: ' + e.message);
   }
 }
 async function run(){
   if (started) return; started = true;
   document.getElementById('btn').disabled = true;
-  addlog(stamp() + ' loop mulai (metode toolkit: nonce tetap, jeda 5 menit, maks 24 attempt)');
-  for (var i = 0; i < TOTAL; i++) {
+  t0 = Date.now();
+  addlog(stamp() + ' segmen mulai (nonce sesi tetap, kirim tiap 20 dtk, backoff berkala)');
+  while (Date.now() - t0 < SEGMENT_MS) {
     await attempt();
-    if (i < TOTAL - 1) await sleep(GAP_MS);
+    if (sent % 90 === 0) { addlog(stamp() + ' backoff 300 dtk'); log('BACKOFF 300 dtk sesudah attempt ' + sent); await sleep(300000); }
+    else if (sent % 15 === 0) { addlog(stamp() + ' backoff 120 dtk'); log('BACKOFF 120 dtk sesudah attempt ' + sent); await sleep(120000); }
+    else { await sleep(20000); }
   }
-  log('SELESAI ' + sent + '/' + TOTAL + ' attempt terkirim ' + stamp() + '. Halaman boleh ditutup.');
-  addlog(stamp() + ' SELESAI ' + sent + '/' + TOTAL);
+  log('SELESAI_SEGMENT ' + sent + ' attempt terkirim ' + stamp() + '. Halaman boleh ditutup.');
+  addlog(stamp() + ' SELESAI_SEGMENT ' + sent);
 }
 document.getElementById('btn').addEventListener('click', run);
 setTimeout(run, 3000);
