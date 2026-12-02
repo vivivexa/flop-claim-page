@@ -1,32 +1,43 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v8</title></head>
+<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v9</title></head>
 <body style="font-family:sans-serif;padding:24px">
-<h2>Klaim Faucet FLOP — loop otomatis v8</h2>
-<p>Loop mulai sendiri 3 detik sesudah halaman terbuka: 200 attempt, nonce tetap 1796128660713. Biarkan halaman ini terbuka sampai tulisan SELESAI muncul (sekitar 14 menit).</p>
+<h2>Klaim Faucet FLOP — metode toolkit v9</h2>
+<p>Loop mulai sendiri 3 detik sesudah halaman terbuka: 24 attempt, satu nonce tetap 1796128660713, jeda 5 menit antar-attempt (total sekitar 2 jam). Biarkan halaman ini terbuka sampai tulisan SELESAI muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
 <button id="btn" style="font-size:18px;padding:10px 20px">Mulai klaim</button>
 <p id="status" style="font-size:18px;margin-top:16px">Menunggu mulai...</p>
+<pre id="log" style="font-size:13px;white-space:pre-wrap"></pre>
 <script>
-var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796128660713\",\"signature\":\"0xb4a4b3c949db4630b9c93f52cf2c28f86dc3d69aa385bec984094645731fa4333e2c13981d042efa8a880ef350197c695753f7e1d4745dafe1b703a6c0d65083\"}";
-var TOTAL = 200, sent = 0, started = false;
+var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796128660713\",\"signature\":\"0x566d2b854c8e534a757e98b3d2f6a3dd1a0ee833a0d23228ece232b012763c54be4c7dfe844764d04cecc7a570f0dbcb72560529bcc23f191145dfccf72d3286\"}";
+var TOTAL = 24, GAP_MS = 300000, sent = 0, started = false;
 function log(t){ document.getElementById('status').textContent = t; }
+function stamp(){ return new Date().toISOString(); }
+function addlog(t){ var el = document.getElementById('log'); el.textContent += t + '\n'; }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 async function attempt(){
   sent++;
-  log('ATTEMPT ' + sent + '/' + TOTAL + ' terkirim (respons tidak terbaca, hasil dicek on-chain)');
   try {
     await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
       method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain' },
       body: PAYLOAD
     });
-  } catch(e) { log('ATTEMPT ' + sent + '/' + TOTAL + ' gagal jaringan: ' + e.message); }
+    addlog(stamp() + ' attempt ' + sent + '/' + TOTAL + ' terkirim');
+    log('ATTEMPT ' + sent + '/' + TOTAL + ' terkirim ' + stamp() + ' — attempt berikutnya dalam 5 menit');
+  } catch(e) {
+    addlog(stamp() + ' attempt ' + sent + '/' + TOTAL + ' gagal jaringan: ' + e.message);
+    log('ATTEMPT ' + sent + '/' + TOTAL + ' gagal jaringan: ' + e.message);
+  }
 }
 async function run(){
   if (started) return; started = true;
   document.getElementById('btn').disabled = true;
-  log('Loop mulai...');
-  for (var i = 0; i < TOTAL; i++) { await attempt(); await sleep(4000); }
-  log('SELESAI ' + sent + '/' + TOTAL + ' attempt terkirim. Halaman boleh ditutup.');
+  addlog(stamp() + ' loop mulai (metode toolkit: nonce tetap, jeda 5 menit, maks 24 attempt)');
+  for (var i = 0; i < TOTAL; i++) {
+    await attempt();
+    if (i < TOTAL - 1) await sleep(GAP_MS);
+  }
+  log('SELESAI ' + sent + '/' + TOTAL + ' attempt terkirim ' + stamp() + '. Halaman boleh ditutup.');
+  addlog(stamp() + ' SELESAI ' + sent + '/' + TOTAL);
 }
 document.getElementById('btn').addEventListener('click', run);
 setTimeout(run, 3000);
