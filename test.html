@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Tes Klaim Faucet FLOP — agresif</title></head>
+<body style="font-family:sans-serif;padding:24px">
+<h2>Tes Klaim Faucet FLOP — agresif (IP perangkat Von)</h2>
+<p>Tes terbatas mulai sendiri 3 detik sesudah halaman terbuka: kiriman tiap 5 detik, nonce naik tiap 5 attempt (24 payload bertanda tangan, nonce dasar 1796214258949), jeda 60 detik tiap 30 kiriman, maksimal 120 attempt (±12 menit). Biarkan halaman ini terbuka sampai tulisan SELESAI_TEST muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
+<button id="btn" style="font-size:18px;padding:10px 20px">Mulai tes</button>
+<p id="status" style="font-size:18px;margin-top:16px">Menunggu mulai...</p>
+<pre id="log" style="font-size:13px;white-space:pre-wrap"></pre>
+<script>
+var PAYLOADS = ["{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258949\",\"signature\":\"0x241d6b7559783d501c9da66928a4261afadb60bf905d8480d40f0d2ded368c1635f1653cb71ecb610659f485daf92c8e2cc1da3548bd753b54c84127010ca583\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258950\",\"signature\":\"0x8455549a8c82cd545b30cbd5be5bb2807470f427e7a853a1e22b2f9669810d5d65a4bcbf116b69f84809f7fd5354b99e08c46ed9cbd17c6bbb2d2c112f87638f\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258951\",\"signature\":\"0x7e740b4c807a531d76a7e9b40200c39e3ddd099bd12590bbd42888ac7e14b55bf55987be8e79b588eabcccd65cc4f8fe7958c2beafcd183bf6e96e3a57da0281\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258952\",\"signature\":\"0xe85e3a0d8d805c9e9cf2084ebfae29e454a12f7e1e7dd9192f205f68065f015816b1185d1cd343df3ca3eb365e6e012d325d27d07986966f422d364b54816086\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258953\",\"signature\":\"0x2cb47c86140df18061a7052dfc6405ef3956b996c1016f0b43db8fcd73aa6f1b8855702cd03c2833ad1e63d6b01fbddd6e65ea434d03bc43e25e335ee285da88\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258954\",\"signature\":\"0xe8c7285818891ea22e1a8249f946a567fce03c8e90bdc807527f6210cd63164dc5c127d165c18469732b19741e9f4814430fdad3306e2fe619a00d244d2e028f\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258955\",\"signature\":\"0xe0680c376ca964be732f75fab1803b97db1f835d8b29c92b349d09be875d2253686f1f6afc9c9dcfbd2c1a4a850ca574b0b9829977375781da63c512a3184a83\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258956\",\"signature\":\"0xc64cb155f490463eb107258c1940c9a0ae5e1950061877daad173860ec998e64cb4f371529892231d802e4fa836869e1a343b8cb7119e3991799e1fb37f45183\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258957\",\"signature\":\"0x40c47960b4a346be73280f3583848a1e26cb5e98d256b3ec722cd41e680a646ecfd3983e27e3ac99d89721bca715a72332eeeff3c14db33b6f09beabb9be2780\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258958\",\"signature\":\"0xacce8b8b7ee756d1c375ece34f3cd8597110398d29a9a9b26adfcaaedadb6c7cceefa3e5210cec57a979145d51381d3af747e53d4e2dd001827f8d4d09304589\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258959\",\"signature\":\"0xb6d6142f754211c8c6ca6798b32b347bd052681353484571ee96eed1f5f0de3cec82f7bb9ec6e0c6151fad42ccf8354994fc23c8b59418f125f621dddcd0ae8e\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258960\",\"signature\":\"0xc042ac9d07ba27b85218a250d2d2eb16e6cecae8fca44122fb5837eff1eb2d772aa2353bba00ae47e3f2a77695bcdee1bfcf70cb693e9360845423d2ac11e089\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258961\",\"signature\":\"0xf4dc87180dde55a2c787f21c058a5d178309adef00317c88ef8c016dd892f734bf4de2d73ea9b57b7f49a2c1e712810d97653516695f7bc14d7f1cb61d660e8f\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258962\",\"signature\":\"0x9829aa25380a2ffd2a3cfa8aac3eda5204b41f9375e6bb96b2d0860754f4be5329787b61ae8cab6c8eec4c39ec3bb2bc4ee76be0d0cad91f9ee14c4bc75d178a\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258963\",\"signature\":\"0x302406c249c6af8668f16762a024642c758eb603222473f4341ff0dc0c34652accd53eb77063f525c114e316408d7c972e7d94920e14ece878aaeb5f8803b888\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258964\",\"signature\":\"0x7494675d1e863ec3d786799c1b0b8e33d1a30b75a27827dca9055346a39f1057dca6129590ad92a573bc70b4796518cd6b385ebc891682a9574d9a01d9deb888\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258965\",\"signature\":\"0x0a92a11b1ea86a75fb370ec4eeac0df7365654c8f1fd49d9d212a26a6c27d7611172de3c3edf214ad34324f4737f1e8baad4054f3fba7f17f280e635ca1e8c8a\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258966\",\"signature\":\"0x56e3640d3532028b9fefda84ff88733d556e5804041d2896bac5390119943478f2c84f914f29cbdf3af1aff65ef3e6a43249abd227b7d9200f2c59352cbaf188\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258967\",\"signature\":\"0x9804bd65ebc1c51570835d4c28c8136e4ec4b67ac92a23ae349e9fd78b306c420404a6476c2919146310dccf743954b47ccd2dc99f7986876f2912c276d28f81\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258968\",\"signature\":\"0x92838285140bdf8fa1a69e9111052876b7f6f86331d69a1c5b146e0de512b927b1e9253842d7b72b0f960261d545866b49ee82520fde378b736bf20afde8b08c\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258969\",\"signature\":\"0x2e29c7082a7d6d7ea12682ed58eaa28c4c8ff2f51027cff8a94c529fe8298f3a6380d3628a9fc29827e608b1ab7c83deb5f05a76baba697a60c4c339eb21988b\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258970\",\"signature\":\"0x00e84d0faec3e9a0b86da990f8e77b19530ac37785e92ed74a4d05d2ee51e874b0f30db60a0233963a2625f0dda066cb647a092be8f2e427924ba3b0aa44cc80\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258971\",\"signature\":\"0xa89c85b704b22ca9274084087650157a56e9f430de184b57756a107169a44e69173081b40cd6fe7b326c8117a61dd5269c33260dafc4fd37111da80a1f1f618c\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258972\",\"signature\":\"0x1279345c84c41ea31d81f2bd9e3f26af1abb8b1c7ce151038806ee3525171e436cd85f512b33cd85b0854385984688231e9083f02de6ca561c493f801a4d4a80\"}"];
+var sent = 0, started = false, t0 = 0;
+var MAX_ATTEMPTS = 120;
+function log(t){ document.getElementById('status').textContent = t; }
+function stamp(){ return new Date().toISOString(); }
+function addlog(t){ var el = document.getElementById('log'); el.textContent += t + '\n'; }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function payloadIndex(){ return Math.min(23, Math.floor(sent / 5)); }
+async function attempt(){
+  var idx = payloadIndex();
+  sent++;
+  try {
+    await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: PAYLOADS[idx]
+    });
+    addlog(stamp() + ' attempt ' + sent + ' nonce-idx ' + idx + ' terkirim');
+    log('ATTEMPT ' + sent + ' (nonce ' + (idx + 1) + '/24) terkirim ' + stamp());
+  } catch(e) {
+    addlog(stamp() + ' attempt ' + sent + ' gagal jaringan: ' + e.message);
+    log('ATTEMPT ' + sent + ' gagal jaringan: ' + e.message);
+  }
+}
+async function run(){
+  if (started) return; started = true;
+  document.getElementById('btn').disabled = true;
+  t0 = Date.now();
+  addlog(stamp() + ' tes agresif mulai (kirim tiap 5 dtk, nonce naik tiap 5 attempt, jeda 60 dtk tiap 30 kiriman, maks 120 attempt)');
+  while (sent < MAX_ATTEMPTS && Date.now() - t0 < 12 * 60 * 1000) {
+    await attempt();
+    if (sent >= MAX_ATTEMPTS) break;
+    if (sent % 30 === 0) { addlog(stamp() + ' jeda 60 dtk'); log('JEDA 60 dtk sesudah attempt ' + sent); await sleep(60000); }
+    else { await sleep(5000); }
+  }
+  log('SELESAI_TEST ' + sent + ' attempt terkirim ' + stamp() + '. Halaman boleh ditutup.');
+  addlog(stamp() + ' SELESAI_TEST ' + sent);
+}
+document.getElementById('btn').addEventListener('click', run);
+setTimeout(run, 3000);
+</script>
+</body></html>
