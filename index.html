@@ -1,29 +1,31 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v10</title></head>
+<html lang="id"><head><meta charset="utf-8"><title>Klaim Faucet FLOP v11</title></head>
 <body style="font-family:sans-serif;padding:24px">
-<h2>Klaim Faucet FLOP — siklus harian v10</h2>
-<p>Segmen klaim mulai sendiri 3 detik sesudah halaman terbuka: kiriman tiap 20 detik dengan nonce sesi tetap 1796214258933, jeda backoff berkala, segmen sekitar 55 menit. Biarkan halaman ini terbuka sampai tulisan SELESAI_SEGMENT muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
+<h2>Klaim Faucet FLOP — siklus harian v11</h2>
+<p>Segmen klaim mulai sendiri 3 detik sesudah halaman terbuka: kiriman tiap 20 detik, nonce naik tiap 15 attempt (8 payload bertanda tangan, nonce dasar 1796214258933), jeda backoff berkala, segmen sekitar 55 menit. Biarkan halaman ini terbuka sampai tulisan SELESAI_SEGMENT muncul. Hasil klaim diverifikasi dari saldo on-chain.</p>
 <button id="btn" style="font-size:18px;padding:10px 20px">Mulai klaim</button>
 <p id="status" style="font-size:18px;margin-top:16px">Menunggu mulai...</p>
 <pre id="log" style="font-size:13px;white-space:pre-wrap"></pre>
 <script>
-var PAYLOAD = "{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258933\",\"signature\":\"0x263f89b386a63dbe43c07000bb2661b5afa37a22d763c9472ec29d0519c76e239a356317e14c9b621e9356e0055546296f09f078e4b86525fc9e1c8e8a618089\"}";
+var PAYLOADS = ["{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258933\",\"signature\":\"0xc233aed91ff42b9fba70bd524bf5ceae9bed62c8ad1916777cdc38ac35bd4d4f0824342bd75d3c815ce9af4e69b3ec851bb989909de84b3850475530ecbb4c84\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258934\",\"signature\":\"0x12274d0f9040757d6dee3f4e60f4a81f39ccfd8d6e886b52985102377f311a26c773371d6435a8ca6f70e3e7c865ffae1a42d4f661a1442495b394874c9f978d\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258935\",\"signature\":\"0x20da48d4322a1bc5140b018e670be5ca2146667b0acd858dc1963fc21104e04131200a8f3e8a985ed05d3834f30cd84d6c1a1cd9bdf725e341784e3c21612180\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258936\",\"signature\":\"0x607abf434e5cc045a64474adda57bebe86b5073be1590a0750f1ed9343bfe86ee24e6c06c114cfb10e2d1b068acc827b93c71e66fe2f29f2b03da766c09de680\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258937\",\"signature\":\"0xd846703330fdbe41d90aa5ec20960cbdd92d0544f5a16711542f57518b1db63bfeebd741635879e8305db8eb48bd5b2d41dfc30b340192fbaae5af1a8f9e2582\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258938\",\"signature\":\"0xd86af3c2a210cee88b4ec616472d547d5bc96f3315934bf440dad3bf3905c054cde0d8cd67eb10f9789d7742db5fefe841d5c02b3c324a30a0e81436204ce18c\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258939\",\"signature\":\"0xf2756ed96673202a99640eae0b1de5c26906b0444e6543a095471cfb8e87e741f9209da4db49b54797db3907b65f0095e4c412073e4827ee4ab10b1dd59cb288\"}","{\"address\":\"5Eyc5HxskjkayQLywVspriZSAMLCVzokSwbBR5MLDSbE9zYf\",\"nonce\":\"1796214258940\",\"signature\":\"0xd84c033a3a6cf4ee38913d2472bc4c428fcf957c4a897946d57a780e2f3d976ceb3c56a2188a5d0907b6714a196b0a0db82a3518966a3be6696b11e620184e84\"}"];
 var sent = 0, started = false, t0 = 0;
 var SEGMENT_MS = 55 * 60 * 1000;
 function log(t){ document.getElementById('status').textContent = t; }
 function stamp(){ return new Date().toISOString(); }
 function addlog(t){ var el = document.getElementById('log'); el.textContent += t + '\n'; }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function payloadIndex(){ return Math.min(7, Math.floor(sent / 15)); }
 async function attempt(){
+  var idx = payloadIndex();
   sent++;
   try {
     await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
       method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain' },
-      body: PAYLOAD
+      body: PAYLOADS[idx]
     });
-    addlog(stamp() + ' attempt ' + sent + ' terkirim');
-    log('ATTEMPT ' + sent + ' terkirim ' + stamp());
+    addlog(stamp() + ' attempt ' + sent + ' nonce-idx ' + idx + ' terkirim');
+    log('ATTEMPT ' + sent + ' (nonce ' + (idx + 1) + '/8) terkirim ' + stamp());
   } catch(e) {
     addlog(stamp() + ' attempt ' + sent + ' gagal jaringan: ' + e.message);
     log('ATTEMPT ' + sent + ' gagal jaringan: ' + e.message);
@@ -33,7 +35,7 @@ async function run(){
   if (started) return; started = true;
   document.getElementById('btn').disabled = true;
   t0 = Date.now();
-  addlog(stamp() + ' segmen mulai (nonce sesi tetap, kirim tiap 20 dtk, backoff berkala)');
+  addlog(stamp() + ' segmen mulai (nonce naik tiap 15 attempt, 8 payload, kirim tiap 20 dtk, backoff berkala)');
   while (Date.now() - t0 < SEGMENT_MS) {
     await attempt();
     if (sent % 90 === 0) { addlog(stamp() + ' backoff 300 dtk'); log('BACKOFF 300 dtk sesudah attempt ' + sent); await sleep(300000); }
